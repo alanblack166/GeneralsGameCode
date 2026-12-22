@@ -190,6 +190,8 @@ static const LookupListRec GameMessageMetaTypeNames[] =
 	{ "STEP_FRAME",																GameMessage::MSG_META_STEP_FRAME },
 	{ "STEP_FRAME_ALT",														GameMessage::MSG_META_STEP_FRAME_ALT },
 	{ "DEMO_INSTANT_QUIT",												GameMessage::MSG_META_DEMO_INSTANT_QUIT },
+	{ "TOGGLE_OBJECT_DEBUG_SELECTED",							GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_SELECTED },
+	{ "TOGGLE_OBJECT_DEBUG_ALL",									GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_ALL },
 
 #if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)//may be defined in GameCommon.h
 	{ "CHEAT_RUNSCRIPT1",								        	GameMessage::MSG_CHEAT_RUNSCRIPT1 },
@@ -783,6 +785,17 @@ MetaMapRec *MetaMap::getMetaMapRec(GameMessage::Type t)
 }
 
 //-------------------------------------------------------------------------------------------------
+Bool MetaMap::isKeyMapped(MappableKeyType key, MappableKeyModState modState) const
+{
+	for (const MetaMapRec *map = m_metaMaps; map; map = map->m_next)
+	{
+		if (map->m_key == key && map->m_modState == modState)
+			return true;
+	}
+	return false;
+}
+
+//-------------------------------------------------------------------------------------------------
 /*static */ void MetaMap::parseMetaMap(INI* ini)
 {
 	// read and ignore the meta-map name
@@ -964,6 +977,27 @@ void MetaMap::generateMetaMap()
 			map->m_transition = DOWN;
 			map->m_modState = CTRL;
 			map->m_usableIn = COMMANDUSABLE_EVERYWHERE;
+		}
+	}
+	// These yield to existing mappings of the same key, because they are only useful for debugging.
+	{
+		MetaMapRec *map = getMetaMapRec(GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_SELECTED);
+		if (map->m_key == MK_NONE && !isKeyMapped(MK_F11, NONE))
+		{
+			map->m_key = MK_F11;
+			map->m_transition = DOWN;
+			map->m_modState = NONE;
+			map->m_usableIn = COMMANDUSABLE_GAME;
+		}
+	}
+	{
+		MetaMapRec *map = getMetaMapRec(GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_ALL);
+		if (map->m_key == MK_NONE && !isKeyMapped(MK_F11, CTRL))
+		{
+			map->m_key = MK_F11;
+			map->m_transition = DOWN;
+			map->m_modState = CTRL;
+			map->m_usableIn = COMMANDUSABLE_GAME;
 		}
 	}
 

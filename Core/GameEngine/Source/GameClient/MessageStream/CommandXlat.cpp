@@ -59,6 +59,7 @@
 #include "GameClient/GameClient.h"
 #include "GameClient/GameWindowManager.h"
 #include "GameClient/GameText.h"
+#include "GameClient/ObjectDebugDisplay.h"
 #include "GameClient/ParticleSys.h"
 #include "GameClient/GUICallbacks.h"
 #include "GameClient/Shell.h"
@@ -3488,6 +3489,30 @@ GameMessageDisposition CommandTranslator::translateGameMessage(const GameMessage
 				{
 					// Set observed player to look-at player.
 					rts::changeObservedPlayer(lookAtPlayer);
+				}
+				disp = DESTROY_MESSAGE;
+			}
+			break;
+		}
+
+		//-----------------------------------------------------------------------------------------
+		case GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_SELECTED:
+		case GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_ALL:
+		{
+			if (isObjectDebugDisplayAllowed())
+			{
+				const Bool all = t == GameMessage::MSG_META_TOGGLE_OBJECT_DEBUG_ALL;
+				switch (toggleObjectDebugDisplay(all ? OBJECT_DEBUG_DISPLAY_ALL : OBJECT_DEBUG_DISPLAY_SELECTED))
+				{
+					case OBJECT_DEBUG_DISPLAY_ALL:
+						TheInGameUI->messageNoFormat( TheGameText->FETCH_OR_SUBSTITUTE("GUI:DebugObjectStateAll", L"Object Debug is ON for all objects") );
+						break;
+					case OBJECT_DEBUG_DISPLAY_SELECTED:
+						TheInGameUI->messageNoFormat( TheGameText->FETCH_OR_SUBSTITUTE("GUI:DebugObjectStateSelected", L"Object Debug is ON for selected objects") );
+						break;
+					default:
+						TheInGameUI->messageNoFormat( TheGameText->FETCH_OR_SUBSTITUTE("GUI:DebugObjectStateOff", L"Object Debug is OFF") );
+						break;
 				}
 				disp = DESTROY_MESSAGE;
 			}

@@ -281,6 +281,8 @@ public:
 		MSG_META_STEP_FRAME,												///< TheSuperHackers @feature Step one frame
 		MSG_META_STEP_FRAME_ALT,										///< TheSuperHackers @feature Step one frame (alternative mapping)
 		MSG_META_DEMO_INSTANT_QUIT,									///< bail out of game immediately
+		MSG_META_TOGGLE_OBJECT_DEBUG_SELECTED,			///< TheSuperHackers @feature Toggle the object debug overlay for selected objects
+		MSG_META_TOGGLE_OBJECT_DEBUG_ALL,						///< TheSuperHackers @feature Toggle the object debug overlay for all objects
 
 
 #if defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE) // All MSG_CHEAT messages added in Zero Hour

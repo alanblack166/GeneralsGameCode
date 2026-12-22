@@ -469,6 +469,7 @@ private:
 protected:
 	GameMessage::Type findGameMessageMetaType(const char* name);
 	MetaMapRec *getMetaMapRec(GameMessage::Type t);
+	Bool isKeyMapped(MappableKeyType key, MappableKeyModState modState) const;
 
 public:
 

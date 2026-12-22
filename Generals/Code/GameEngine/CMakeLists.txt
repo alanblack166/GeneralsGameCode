@@ -184,6 +184,7 @@ set(GAMEENGINE_SRC
 #    Include/GameClient/Image.h
 #    Include/GameClient/IMEManager.h
     Include/GameClient/InGameUI.h
+    Include/GameClient/ObjectDebugDisplay.h
 #    Include/GameClient/Keyboard.h
     Include/GameClient/KeyDefs.h
 #    Include/GameClient/LanguageFilter.h
