@@ -110,7 +110,9 @@ public:
 	virtual Bool isValidContainerFor( const Object* obj, Bool checkCapacity) const override; // Garrison has an extra check forbidding any containment if ReallyDamaged
 	virtual Bool isGarrisonable() const override { return true; }	///< can this unit be Garrisoned? (ick)
 	virtual Bool isBustable() const override { return TRUE; }	///< can this container get busted by a bunkerbuster
-	virtual Bool isImmuneToClearBuildingAttacks() const override { return getGarrisonContainModuleData()->m_immuneToClearBuildingAttacks; }
+	// TheSuperHackers @feature han 24/12/2026 implemented out-of-line in GarrisonContain.cpp:
+	// fortified buildings also resist garrison-clearing attacks
+	virtual Bool isImmuneToClearBuildingAttacks() const override;
 	virtual Bool isHealContain() const override { return false; } ///< true when container only contains units while healing (not a transport!)
 	virtual Bool isTunnelContain() const override { return FALSE; }
 	virtual Bool isPassengerAllowedToFire(  ObjectID id = INVALID_ID  ) const override;	///< Hey, can I shoot out of this container?

@@ -68,6 +68,7 @@ public:
 	// !!!
 	Int m_maxBoxesData;
 	Real m_repairHealthPercentPerSecond;	///< how many health points per second the dozer repairs at
+	Real m_fortifyPercentPerSecond;			///< TheSuperHackers @feature han 24/12/2026 how much of the total fortification (0.0-1.0) the worker adds per second
 	Real m_boredTime;											///< after this many frames, a dozer will try to find something to do on its own
 	Real m_boredRange;										///< range the dozers try to auto repair when they're bored
 	UnsignedInt m_centerDelay;
@@ -80,6 +81,7 @@ public:
 	{
 		m_maxBoxesData = 0;
 		m_repairHealthPercentPerSecond = 0.0f;
+		m_fortifyPercentPerSecond = 0.1f;	// TheSuperHackers @feature han 24/12/2026 10% of total fortification per second by default
 		m_boredTime = 0.0f;
 		m_boredRange = 0.0f;
 		m_centerDelay = 0;
@@ -96,6 +98,7 @@ public:
 		{
 			{ "MaxBoxes",					INI::parseInt,		nullptr, offsetof( WorkerAIUpdateModuleData, m_maxBoxesData ) },
 			{ "RepairHealthPercentPerSecond",	INI::parsePercentToReal,	nullptr, offsetof( WorkerAIUpdateModuleData, m_repairHealthPercentPerSecond ) },
+			{ "FortifyPercentPerSecond",			INI::parsePercentToReal,	nullptr, offsetof( WorkerAIUpdateModuleData, m_fortifyPercentPerSecond ) },
 			{ "BoredTime",										INI::parseDurationReal,		nullptr, offsetof( WorkerAIUpdateModuleData, m_boredTime ) },
 			{ "BoredRange",										INI::parseReal,						nullptr, offsetof( WorkerAIUpdateModuleData, m_boredRange ) },
 			{ "SupplyCenterActionDelay", INI::parseDurationUnsignedInt, nullptr, offsetof( WorkerAIUpdateModuleData, m_centerDelay ) },
@@ -138,6 +141,7 @@ public:
 	virtual void onDisabledEdge(Bool nowDisabled) override;
 
 	virtual Real getRepairHealthPerSecond() const override;	///< get health to repair per second
+	virtual Real getFortifyPercentPerSecond() const override;	///< TheSuperHackers @feature han 24/12/2026 get fortification percent added per second
 	virtual Real getBoredTime() const override;							///< how long till we're bored
 	virtual Real getBoredRange() const override;							///< when we're bored, we look this far away to do things
 
@@ -266,6 +270,7 @@ protected:
 
 protected:
 	virtual void privateRepair( Object *obj, CommandSourceType cmdSource ) override;	///< repair the target
+	virtual void privateFortify( Object *obj, CommandSourceType cmdSource ) override;	///< TheSuperHackers @feature han 24/12/2026 fortify the target
 	virtual void privateResumeConstruction( Object *obj, CommandSourceType cmdSource ) override;  ///< resume construction on obj
 	virtual void privateDock( Object *obj, CommandSourceType cmdSource ) override;
 	virtual void privateIdle(CommandSourceType cmdSource) override;						///< Enter idle state.

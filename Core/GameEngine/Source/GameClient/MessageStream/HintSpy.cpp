@@ -75,6 +75,7 @@ GameMessageDisposition HintSpyTranslator::translateGameMessage(const GameMessage
 		case GameMessage::MSG_DOCK_HINT:
 		case GameMessage::MSG_GET_HEALED_HINT:
 		case GameMessage::MSG_DO_REPAIR_HINT:
+		case GameMessage::MSG_DO_FORTIFY_HINT:	// TheSuperHackers @feature han 24/12/2026
 		case GameMessage::MSG_RESUME_CONSTRUCTION_HINT:
 		case GameMessage::MSG_ENTER_HINT:
 		case GameMessage::MSG_HIJACK_HINT:

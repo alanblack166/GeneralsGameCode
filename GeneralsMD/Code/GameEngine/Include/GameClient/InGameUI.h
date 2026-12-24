@@ -357,6 +357,7 @@ public:  // ********************************************************************
 		ACTIONTYPE_SET_RALLY_POINT,
 		ACTIONTYPE_COMBATDROP_INTO,
 		ACTIONTYPE_SABOTAGE_BUILDING,
+		ACTIONTYPE_FORTIFY_OBJECT,	// TheSuperHackers @feature han 24/12/2026 (appended last: NUM_ACTIONTYPES-terminated lists iterate over it)
 
 		NUM_ACTIONTYPES
 	};

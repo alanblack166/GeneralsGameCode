@@ -444,6 +444,71 @@ Bool ActionManager::canRepairObject( const Object *obj, const Object *objectToRe
 }
 
 // ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Can 'obj' fortify 'objectToFortify'?
+	Mirrors canRepairObject; the ownership rule is the same (allies and neutrals, so civilian
+	buildings can be fortified too). */
+// ------------------------------------------------------------------------------------------------
+Bool ActionManager::canFortifyObject( const Object *obj, const Object *objectToFortify, CommandSourceType commandSource )
+{
+
+	// sanity
+	if( obj == nullptr || objectToFortify == nullptr )
+		return FALSE;
+
+	Relationship r = obj->getRelationship(objectToFortify);
+
+	// you can only fortify allies and neutrals (same ownership rule as repair)
+	if( r == ENEMIES )
+		return FALSE;
+
+	// can't fortify dead things
+	if( objectToFortify->isEffectivelyDead() )
+		return FALSE;
+
+	// bridges are indestructible, so there is no point in fortifying them
+	if( objectToFortify->isKindOf(KINDOF_BRIDGE) || objectToFortify->isKindOf(KINDOF_BRIDGE_TOWER) )
+		return FALSE;
+
+	// nothing can be done with things that are under construction
+	if( obj->getStatusBits().test( OBJECT_STATUS_UNDER_CONSTRUCTION ) ||
+			objectToFortify->getStatusBits().test( OBJECT_STATUS_UNDER_CONSTRUCTION ) )
+		return FALSE;
+
+	// can't fortify something being sold
+	if( objectToFortify->testStatus( OBJECT_STATUS_SOLD ) )
+		return FALSE;
+
+	// we cannot fortify regeneration holes
+	if( objectToFortify->isKindOf( KINDOF_REBUILD_HOLE ) == TRUE )
+		return FALSE;
+
+	// only dozers can fortify things
+	if( obj->isKindOf( KINDOF_DOZER ) == FALSE )
+		return FALSE;
+
+	// dozers can only fortify buildings
+	if( objectToFortify->isKindOf( KINDOF_STRUCTURE ) == FALSE )
+		return FALSE;
+
+	// a fully fortified building doesn't need any more fortification
+	if( objectToFortify->getFortificationPercent() >= FORTIFICATION_COMPLETE )
+		return FALSE;
+
+	// if the target is in the shroud, we can't do anything
+	if (isObjectShroudedForAction(obj, objectToFortify, commandSource))
+		return FALSE;
+
+	if( obj->getContainedBy() )
+	{
+		// we can't fortify things while we are contained (especially in our own transport)
+		return FALSE;
+	}
+
+	return TRUE;
+
+}
+
+// ------------------------------------------------------------------------------------------------
 /** Can 'obj' resume the construction of 'objectBeingConstructed' */
 // ------------------------------------------------------------------------------------------------
 Bool ActionManager::canResumeConstructionOf( const Object *obj,

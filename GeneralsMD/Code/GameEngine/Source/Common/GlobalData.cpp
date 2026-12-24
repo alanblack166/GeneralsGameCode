@@ -194,6 +194,10 @@ GlobalData* GlobalData::m_theOriginal = nullptr;
 	{ "TerrainHeightAtEdgeOfMap",					INI::parseReal,				nullptr,			offsetof( GlobalData, m_terrainHeightAtEdgeOfMap ) },
 	{ "UnitDamagedThreshold",				INI::parseReal,				nullptr,			offsetof( GlobalData, m_unitDamagedThresh ) },
 	{ "UnitReallyDamagedThreshold",	INI::parseReal,				nullptr,			offsetof( GlobalData, m_unitReallyDamagedThresh ) },
+	// TheSuperHackers @feature han 24/12/2026 fortification thresholds (0-100 scale, like the fortification stat itself)
+	{ "FortifyHealthBonusThreshold",		INI::parseReal,				nullptr,			offsetof( GlobalData, m_fortifyHealthBonusThreshold ) },
+	{ "FortifyDamageReductionThreshold",	INI::parseReal,				nullptr,			offsetof( GlobalData, m_fortifyDamageReductionThreshold ) },
+	{ "FortifyGarrisonImmuneThreshold",	INI::parseReal,				nullptr,			offsetof( GlobalData, m_fortifyGarrisonImmuneThreshold ) },
 	{ "GroundStiffness",					INI::parseReal,				nullptr,				offsetof( GlobalData, m_groundStiffness ) },
 	{ "StructureStiffness",					INI::parseReal,				nullptr,				offsetof( GlobalData, m_structureStiffness ) },
 	{ "Gravity",									INI::parseAccelerationReal,				nullptr,				offsetof( GlobalData, m_gravity ) },
@@ -860,6 +864,10 @@ GlobalData::GlobalData()
 
 	m_unitDamagedThresh = 0.5f;
 	m_unitReallyDamagedThresh = 0.1f;
+	// TheSuperHackers @feature han 24/12/2026 defaults match the original FortificationThresholds constants
+	m_fortifyHealthBonusThreshold = 25.0f;
+	m_fortifyDamageReductionThreshold = 50.0f;
+	m_fortifyGarrisonImmuneThreshold = 75.0f;
 	m_groundStiffness = 0.5f;
 	m_structureStiffness = 0.5f;
 	m_gravity = -1.0f;

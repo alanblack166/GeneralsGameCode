@@ -159,6 +159,12 @@ Real WorkerAIUpdate::getRepairHealthPerSecond() const
 	return getWorkerAIUpdateModuleData()->m_repairHealthPercentPerSecond;
 }
 // ------------------------------------------------------------------------------------------------
+// TheSuperHackers @feature han 24/12/2026
+Real WorkerAIUpdate::getFortifyPercentPerSecond() const
+{
+	return getWorkerAIUpdateModuleData()->m_fortifyPercentPerSecond;
+}
+// ------------------------------------------------------------------------------------------------
 Real WorkerAIUpdate::getBoredTime() const
 {
 	return getWorkerAIUpdateModuleData()->m_boredTime;
@@ -583,6 +589,22 @@ void WorkerAIUpdate::privateRepair( Object *obj, CommandSourceType cmdSource )
 }
 
 // ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Issue an order for the Worker to go fortify the target 'obj' */
+// ------------------------------------------------------------------------------------------------
+void WorkerAIUpdate::privateFortify( Object *obj, CommandSourceType cmdSource )
+{
+	Object *dozer = getObject();
+
+	// sanity, if we can't fortify the object then get out of there
+	if( TheActionManager->canFortifyObject( dozer, obj, cmdSource ) == FALSE )
+		return;
+
+	// start the new task
+	newTask( DOZER_TASK_FORTIFY, obj );
+
+}
+
+// ------------------------------------------------------------------------------------------------
 /** Resume construction on a building */
 // ------------------------------------------------------------------------------------------------
 void WorkerAIUpdate::privateResumeConstruction( Object *obj, CommandSourceType cmdSource )
@@ -915,6 +937,9 @@ void WorkerAIUpdate::internalTaskCompleteOrCancelled( DozerTask task )
 		case DOZER_TASK_FORTIFY:
 		{
 
+			// the builder is no longer actively fortifying something
+			getObject()->clearModelConditionState( MODELCONDITION_ACTIVELY_CONSTRUCTING );
+
 			break;
 
 		}
@@ -1065,6 +1090,20 @@ void WorkerAIUpdate::aiDoCommand(const AICommandParms* parms)
 
 			// do the repair
 			privateRepair(parms->m_obj, parms->m_cmdSource);
+			break;
+
+		}
+
+		// --------------------------------------------------------------------------------------------
+		case AICMD_FORTIFY:	// TheSuperHackers @feature han 24/12/2026
+		{
+
+			// if we have no task right now, go idle so we can immediately respond to this
+			if( getCurrentTask() == DOZER_TASK_INVALID )
+				aiIdle( CMD_FROM_AI );
+
+			// do the fortify
+			privateFortify(parms->m_obj, parms->m_cmdSource);
 			break;
 
 		}

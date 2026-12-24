@@ -242,6 +242,7 @@ public:
 		PLACE_CHARGE_INVALID,
 		HACK,
 		PARTICLE_UPLINK_CANNON,
+		DO_FORTIFY,	// TheSuperHackers @feature han 24/12/2026 hover cursor for fortifying a structure (appended last: keep CursorININames[] in sync)
 
 
 		// ***** dont forget to update CursorININames[] *****

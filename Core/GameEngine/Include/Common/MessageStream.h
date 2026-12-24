@@ -460,6 +460,7 @@ public:
 		MSG_GET_REPAIRED_HINT,											///< If clicked, selected unit will go get repaired at clicked object
 		MSG_GET_HEALED_HINT,												///< If clicked, selected unit will go get healed at clicked object
 		MSG_DO_REPAIR_HINT,													///< if clicked, dozer will go repair the clicked target
+		MSG_DO_FORTIFY_HINT,												///< TheSuperHackers @feature han 24/12/2026 if clicked, dozer will go fortify the clicked target
 		MSG_RESUME_CONSTRUCTION_HINT,								///< if clicked, dozer will go construct a partially constructed building
 		MSG_ENTER_HINT,															///< if clicked, selected unit(s) will attempt to enter clicked object
 		MSG_DOCK_HINT,															///< If clicked, selected unit(s) will dock
@@ -608,6 +609,7 @@ public:
 		MSG_LOGIC_CRC,															///< CRC from the logic passed around in a network game
 		MSG_SET_MINE_CLEARING_DETAIL,								///< Order selected unit(s) to clear mines
 		MSG_ENABLE_RETALIATION_MODE,								///< Turn retaliation mode on or off. Added in Zero Hour
+		MSG_DO_FORTIFY,													///< TheSuperHackers @feature han 24/12/2026 dozer will go fortify the clicked target (appended last: network message values are fixed for replay compatibility)
 
 		MSG_BEGIN_DEBUG_NETWORK_MESSAGES = 1900,		///< network messages that exist only in debug/internal builds. all grouped separately.
 

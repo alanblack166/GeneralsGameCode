@@ -650,6 +650,13 @@ void GameLogic::logicMessageDispatcher( GameMessage *msg, void *userData )
 			onDoRepair(msg, currentlySelectedGroup);
 			break;
 		}
+#if RTS_ZEROHOUR
+		case GameMessage::MSG_DO_FORTIFY:	// TheSuperHackers @feature han 24/12/2026
+		{
+			onDoFortify(msg, currentlySelectedGroup);
+			break;
+		}
+#endif
 		case GameMessage::MSG_RESUME_CONSTRUCTION:
 		{
 			onResumeConstruction(msg, currentlySelectedGroup);
@@ -1659,6 +1666,29 @@ bool GameLogic::onDoRepair(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlyS
 
 	return true;
 }
+
+#if RTS_ZEROHOUR
+// ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Tell the selected group to fortify the target object */
+// ------------------------------------------------------------------------------------------------
+bool GameLogic::onDoFortify(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlySelectedGroup)
+{
+	Object *fortifyTarget = findObjectByID( msg->getArgument( 0 )->objectID );
+
+	// sanity
+	if( fortifyTarget == nullptr )
+		return false;
+
+	//
+	// tell the currently selected group of objects to go fortify the target object, note
+	// that only one of them will actually go ahead and do the fortification
+	//
+	if( currentlySelectedGroup )
+		currentlySelectedGroup->groupFortify( fortifyTarget, CMD_FROM_PLAYER );
+
+	return true;
+}
+#endif
 
 bool GameLogic::onResumeConstruction(MAYBE_UNUSED GameMessage *msg, AIGroupPtr &currentlySelectedGroup)
 {

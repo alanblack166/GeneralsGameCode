@@ -73,6 +73,7 @@ public:
 	Bool canDockAt( const Object *obj, const Object *dockDest, CommandSourceType commandSource );
 	Bool canGetHealedAt( const Object *obj, const Object *healDest, CommandSourceType commandSource );
 	Bool canRepairObject( const Object *obj, const Object *objectToRepair, CommandSourceType commandSource );
+	Bool canFortifyObject( const Object *obj, const Object *objectToFortify, CommandSourceType commandSource );	///< TheSuperHackers @feature han 24/12/2026 can this dozer/worker fortify the given object?
 	Bool canResumeConstructionOf( const Object *obj, const Object *objectBeingConstructed, CommandSourceType commandSource );
 	Bool canEnterObject( const Object *obj, const Object *objectToEnter, CommandSourceType commandSource, CanEnterType mode );
 	CanAttackResult getCanAttackObject( const Object *obj, const Object *objectToAttack, CommandSourceType commandSource, AbleToAttackType attackType );

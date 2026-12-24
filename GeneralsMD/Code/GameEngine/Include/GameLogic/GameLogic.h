@@ -326,6 +326,7 @@ private:
 	bool onDock(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);
 	bool onGetHealed(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);
 	bool onDoRepair(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);
+	bool onDoFortify(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);	// TheSuperHackers @feature han 24/12/2026
 	bool onResumeConstruction(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);
 	bool onDoSpecialPowerOverrideDestination(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);
 	bool onDoAttackObject(GameMessage *msg, AIGroupPtr &currentlySelectedGroup);

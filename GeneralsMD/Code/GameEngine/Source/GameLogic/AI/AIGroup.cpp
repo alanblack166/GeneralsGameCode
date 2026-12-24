@@ -2376,6 +2376,22 @@ void AIGroup::groupRepair( Object *obj, CommandSourceType cmdSource )
 }
 
 /**
+ * TheSuperHackers @feature han 24/12/2026 Fortify the given object
+ */
+void AIGroup::groupFortify( Object *obj, CommandSourceType cmdSource )
+{
+	std::list<Object *>::iterator i;
+	for( i = m_memberList.begin(); i != m_memberList.end(); ++i )
+	{
+		AIUpdateInterface *ai = (*i)->getAIUpdateInterface();
+		if (ai)
+		{
+			ai->aiFortify( obj, cmdSource );
+		}
+	}
+}
+
+/**
 	* Resume construction on object
 	*/
 void AIGroup::groupResumeConstruction( Object *obj, CommandSourceType cmdSource )

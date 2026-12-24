@@ -547,6 +547,19 @@ GarrisonContain::~GarrisonContain()
 
 }
 
+// ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 can this container resist garrison-clearing attacks?
+	Resists if the INI says so, or if the building is sufficiently fortified (fortify
+	garrison-immune threshold from GameData.ini). This one predicate is consulted by
+	every garrison-clearing path: DAMAGE_KILL_GARRISONED (ActiveBody), the GarrisonHitKill
+	projectile effects (DumbProjectileBehavior, MissileAIUpdate), and Weapon.cpp. */
+// ------------------------------------------------------------------------------------------------
+Bool GarrisonContain::isImmuneToClearBuildingAttacks() const
+{
+	return getGarrisonContainModuleData()->m_immuneToClearBuildingAttacks ||
+		getObject()->isFortifiedTo( TheGlobalData->m_fortifyGarrisonImmuneThreshold );
+}
+
 //-------------------------------------------------------------------------------------------------
 /** can this container contain this kind of object?
 	and, if checkCapacity is TRUE, does this container have enough space

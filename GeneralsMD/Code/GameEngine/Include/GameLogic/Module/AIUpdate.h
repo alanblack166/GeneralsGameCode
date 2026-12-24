@@ -263,6 +263,7 @@ protected:
 	virtual void privateAttackFollowWaypointPath( const Waypoint *way, Int maxShotsToFire, Bool asTeam, CommandSourceType cmdSource );			///< attack move along the following waypoint path, potentially as a team
 	virtual void privateHunt( CommandSourceType cmdSource );														///< begin "seek and destroy"
 	virtual void privateRepair( Object *obj, CommandSourceType cmdSource );						///< repair the given object
+	virtual void privateFortify( Object *obj, CommandSourceType cmdSource );					///< TheSuperHackers @feature han 24/12/2026 fortify the given object (dozer/worker only)
 #ifdef ALLOW_SURRENDER
 	virtual void privatePickUpPrisoner( Object *prisoner, CommandSourceType cmdSource );			///< pick up prisoner
 	virtual void privateReturnPrisoners( Object *prison, CommandSourceType cmdSource );			///< return picked up prisoners to the 'prison'

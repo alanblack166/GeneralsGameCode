@@ -75,6 +75,9 @@ private:
 	GameMessage::Type handleResumeConstructionCommand( Object *obj, CommandEvaluateType type );
 	GameMessage::Type handleDockAtCommand( Object *obj, CommandEvaluateType type );
 	GameMessage::Type handleRepairObjectCommand( Object *obj, CommandEvaluateType type );
+#if RTS_ZEROHOUR
+	GameMessage::Type handleFortifyObjectCommand( Object *obj, CommandEvaluateType type );	///< TheSuperHackers @feature han 24/12/2026
+#endif
 	GameMessage::Type handleGetRepairedAtCommand( Object *obj, CommandEvaluateType type );
 	GameMessage::Type handleGetHealedAtCommand( Object *obj, CommandEvaluateType type );
 	GameMessage::Type handleHijackVehicleCommand( Drawable *draw, CommandEvaluateType type );

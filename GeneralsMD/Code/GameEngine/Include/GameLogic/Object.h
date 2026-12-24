@@ -149,6 +149,23 @@ enum CrushSquishTestType CPP_11(: Int)
 	TEST_CRUSH_OR_SQUISH
 };
 
+// ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Fortification.
+	Buildings fortified by a dozer/worker accumulate a hidden "fortification percent" (0.0 to 100.0,
+	stored on Object like m_constructionPercent). Reaching thresholds grants the building specific
+	defensive bonuses. The three tunable thresholds are exposed through GameData.ini (see GlobalData:
+	FortifyHealthBonusThreshold / FortifyDamageReductionThreshold / FortifyGarrisonImmuneThreshold,
+	on the same 0-100 scale as the stat); only the stat's completion value remains a constant here.
+	See FORTIFICATION_SOW.md for the full design. */
+// ------------------------------------------------------------------------------------------------
+enum FortificationThresholds CPP_11(: Int)
+{
+	FORTIFICATION_COMPLETE									= 100							///< fortification at which a building is fully fortified (the dozer task then completes)
+};
+
+#define FORTIFICATION_HEALTH_BONUS_MULTIPLIER			1.25f		///< max health multiplier applied when GlobalData->m_fortifyHealthBonusThreshold is crossed
+#define FORTIFICATION_DAMAGE_REDUCTION_MULTIPLIER	0.75f		///< multiplier applied to incoming resistible damage at/above GlobalData->m_fortifyDamageReductionThreshold
+
 
 // ---------------------------------------------------
 /**
@@ -400,6 +417,11 @@ public:
 	void calcNaturalRallyPoint(Coord2D *pt); ///< calc the "natural" starting rally point
   void setConstructionPercent( Real percent ) { m_constructionPercent = percent; }
 	Real getConstructionPercent() const { return m_constructionPercent; }
+
+	// TheSuperHackers @feature han 24/12/2026 Hidden defensive stat accumulated by dozer/worker fortify tasks (see FortificationThresholds)
+	void setFortificationPercent( Real percent ) { m_fortificationPercent = percent; }
+	Real getFortificationPercent() const { return m_fortificationPercent; }
+	Bool isFortifiedTo( Real threshold ) const { return m_fortificationPercent > 0.0f && m_fortificationPercent >= threshold; }	///< never true for unfortified objects, even with a threshold of 0
 
   void setLayer( PathfindLayerEnum layer );
 	PathfindLayerEnum getLayer() const { return m_layer; }
@@ -768,6 +790,7 @@ private:
 	UnsignedInt										m_containedByFrame;	///< frame we were contained by m_containedBy
 
 	Real													m_constructionPercent;			///< for objects being built ... this is the amount completed (0.0 to 100.0)
+	Real													m_fortificationPercent;			///< TheSuperHackers @feature han 24/12/2026 hidden defensive stat accumulated by dozer/worker fortification (0.0 to 100.0)
 	UpgradeMaskType								m_objectUpgradesCompleted;	///< Bit field of upgrades locally completed.
 
 	Team*													m_team;								///< team that is current owner of this guy

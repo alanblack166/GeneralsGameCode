@@ -1324,6 +1324,7 @@ Int Mouse::getCursorIndex(const AsciiString& name)
 		"PlaceChargeInvalid",
 		"Hack",
 		"ParticleUplinkCannon",
+		"Fortify",	// TheSuperHackers @feature han 24/12/2026 must match the MouseCursor INI entry name
 
 	};
 	static_assert(ARRAY_SIZE(CursorININames) == NUM_MOUSE_CURSORS, "Incorrect array size");

@@ -287,6 +287,7 @@ Object::Object( const ThingTemplate *tt, const ObjectStatusMaskType &objectStatu
 	m_group = nullptr;
 
 	m_constructionPercent = CONSTRUCTION_COMPLETE;  // complete by default
+	m_fortificationPercent = 0.0f;  // TheSuperHackers @feature han 24/12/2026 not fortified by default
 
 	m_visionRange = tt->friend_calcVisionRange();
 	m_shroudClearingRange = tt->friend_calcShroudClearingRange();
@@ -4109,6 +4110,8 @@ void Object::crc( Xfer *xfer )
 	* 7: save full mtx, not pos+orient.
 	* 8: Kris: Conversion of object status bits from UnsignedInt to BitFlags<>
 	* 9: Extra sighting for reveal to all with different range units (Added in Zero Hour)
+	* 10: TheSuperHackers @feature han 24/12/2026 Serialize m_fortificationPercent (hidden fortification stat).
+	*     Retail compatible saves stay at version 9 and do not contain the fortification or its bonus max health.
 	*/
 //-------------------------------------------------------------------------------------------------
 void Object::xfer( Xfer *xfer )
@@ -4117,8 +4120,10 @@ void Object::xfer( Xfer *xfer )
 	// version
 #if RTS_GENERALS && RETAIL_COMPATIBLE_XFER_SAVE
 	const XferVersion currentVersion = 7;
-#else
+#elif RETAIL_COMPATIBLE_XFER_SAVE
 	const XferVersion currentVersion = 9;
+#else
+	const XferVersion currentVersion = 10;
 #endif
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
@@ -4359,6 +4364,12 @@ void Object::xfer( Xfer *xfer )
 	// construction percent
 	xfer->xferReal( &m_constructionPercent );
 
+	// fortification percent (TheSuperHackers @feature han 24/12/2026)
+	if (version >= 10)
+	{
+		xfer->xferReal( &m_fortificationPercent );
+	}
+
 	// upgrades completed
 	xfer->xferUpgradeMask( &m_objectUpgradesCompleted );
 
@@ -4428,6 +4439,15 @@ void Object::xfer( Xfer *xfer )
 	if( xfer->getXferMode() == XFER_SAVE )
 	{
 
+#if RETAIL_COMPATIBLE_XFER_SAVE
+		// TheSuperHackers @info han 24/12/2026 The fortification is not in a retail compatible save and is 0 after
+		// loading it. Save the body without the bonus max health, otherwise fortifying again would stack the bonus.
+		const Bool hideFortifyBonus = m_body != nullptr && TheGlobalData->m_fortifyHealthBonusThreshold > 0.0f &&
+			isFortifiedTo( TheGlobalData->m_fortifyHealthBonusThreshold );
+		if( hideFortifyBonus )
+			m_body->setMaxHealth( m_body->getMaxHealth() / FORTIFICATION_HEALTH_BONUS_MULTIPLIER, PRESERVE_RATIO );
+#endif
+
 		// go through all modules
 		for (BehaviorModule** b = m_behaviors; *b; ++b)
 		{
@@ -4451,6 +4471,11 @@ void Object::xfer( Xfer *xfer )
 			xfer->endBlock();
 
 		}
+
+#if RETAIL_COMPATIBLE_XFER_SAVE
+		if( hideFortifyBonus )
+			m_body->setMaxHealth( m_body->getMaxHealth() * FORTIFICATION_HEALTH_BONUS_MULTIPLIER, PRESERVE_RATIO );
+#endif
 
 	}
 	else

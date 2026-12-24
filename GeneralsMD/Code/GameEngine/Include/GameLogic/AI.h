@@ -410,6 +410,7 @@ enum AICommandType CPP_11(: Int)	// Stored in save file, do not reorder/renumber
 	AICMD_EVACUATE_INSTANTLY,
 	AICMD_EXIT_INSTANTLY,
 	AICMD_GUARD_RETALIATE,
+	AICMD_FORTIFY,	// TheSuperHackers @feature han 24/12/2026 dozer/worker goes to fortify a structure; appended at the end because this enum is stored in save files
 };
 
 struct AICommandParms
@@ -654,6 +655,14 @@ public:
 	void aiRepair( Object *obj, CommandSourceType cmdSource )
 	{
 		AICommandParms parms(AICMD_REPAIR, cmdSource);
+		parms.m_obj = obj;
+		aiDoCommand(&parms);
+	}
+
+	// TheSuperHackers @feature han 24/12/2026
+	void aiFortify( Object *obj, CommandSourceType cmdSource )
+	{
+		AICommandParms parms(AICMD_FORTIFY, cmdSource);
 		parms.m_obj = obj;
 		aiDoCommand(&parms);
 	}
@@ -926,6 +935,7 @@ public:
 	void groupAttackMoveToPosition( const Coord3D *pos, Int maxShotsToFire, CommandSourceType cmdSource );	///< Attack move to the location
 	void groupHunt( CommandSourceType cmdSource );														///< begin "seek and destroy"
 	void groupRepair( Object *obj, CommandSourceType cmdSource );						///< repair the given object
+	void groupFortify( Object *obj, CommandSourceType cmdSource );					///< TheSuperHackers @feature han 24/12/2026 fortify the given object
 	void groupResumeConstruction( Object *obj, CommandSourceType cmdSource );	///< resume construction on the object
 	void groupGetHealed( Object *healDepot, CommandSourceType cmdSource );		///< go get healed at the heal depot
 	void groupGetRepaired( Object *repairDepot, CommandSourceType cmdSource );///< go get repaired at the repair depot

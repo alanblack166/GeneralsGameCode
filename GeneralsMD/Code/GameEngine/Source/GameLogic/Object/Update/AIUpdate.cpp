@@ -2738,6 +2738,9 @@ void AIUpdateInterface::aiDoCommand(const AICommandParms* parms)
 		case AICMD_REPAIR:
 			privateRepair(parms->m_obj, parms->m_cmdSource);
 			break;
+		case AICMD_FORTIFY:	// TheSuperHackers @feature han 24/12/2026
+			privateFortify(parms->m_obj, parms->m_cmdSource);
+			break;
 #ifdef ALLOW_SURRENDER
 		case AICMD_PICK_UP_PRISONER:
 			privatePickUpPrisoner( parms->m_obj, parms->m_cmdSource );
@@ -3703,6 +3706,18 @@ void AIUpdateInterface::privateRepair( Object *obj, CommandSourceType cmdSource 
 {
 
 	// there is no "default" way for generic objects to repair each other
+
+}
+
+//------------------------------------------------------------------------------------------------
+/**
+ * TheSuperHackers @feature han 24/12/2026 Fortify the given object
+ */
+void AIUpdateInterface::privateFortify( Object *obj, CommandSourceType cmdSource )
+{
+
+	// there is no "default" way for generic objects to fortify structures;
+	// only DozerAIUpdate and WorkerAIUpdate implement this
 
 }
 

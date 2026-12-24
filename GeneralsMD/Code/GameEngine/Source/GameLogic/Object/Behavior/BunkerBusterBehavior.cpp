@@ -31,6 +31,7 @@
 #include "PreRTS.h"
 #include "Common/Upgrade.h"
 #include "Common/Player.h"
+#include "Common/GlobalData.h"	// TheSuperHackers @feature han 24/12/2026 fortify garrison-immune threshold
 #include "Common/Xfer.h"
 #include "GameLogic/Module/BunkerBusterBehavior.h"
 #include "GameLogic/Module/ContainModule.h"
@@ -206,7 +207,11 @@ void BunkerBusterBehavior::bustTheBunker()
     objectForFX = target;
 
     ContainModuleInterface *contain = target->getContain();
-    if ( contain && contain->isBustable() ) // Was that object something that bunkerbusters bust?
+    // TheSuperHackers @feature han 24/12/2026 A sufficiently fortified building resists garrison
+    // clearing: the bunker buster still detonates (FX, seismic, shockwave below), but the garrison
+    // is not busted out of it (threshold from GameData.ini)
+    if ( contain && contain->isBustable() &&
+			 !target->isFortifiedTo( TheGlobalData->m_fortifyGarrisonImmuneThreshold ) ) // Was that object something that bunkerbusters bust?
     {
 
       if ( modData->m_occupantDamageWeaponTemplate )

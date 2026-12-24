@@ -198,6 +198,11 @@ public:
 	Real m_terrainHeightAtEdgeOfMap;
 	Real m_unitDamagedThresh;
 	Real m_unitReallyDamagedThresh;
+	// TheSuperHackers @feature han 24/12/2026 Fortification thresholds, on the same 0-100 scale
+	// as Object::m_fortificationPercent; exposed through GameData.ini like the damaged thresholds
+	Real m_fortifyHealthBonusThreshold;		///< fortification percent at which a building gains bonus max health (applied once, when the threshold is crossed)
+	Real m_fortifyDamageReductionThreshold;	///< fortification percent at which incoming resistible damage is reduced
+	Real m_fortifyGarrisonImmuneThreshold;	///< fortification percent at which a building's garrison cannot be cleared by garrison-clearing effects
 	Real m_groundStiffness;
 	Real m_structureStiffness;
 	Real m_gravity;	// acceleration due to gravity, in dist/frame^2

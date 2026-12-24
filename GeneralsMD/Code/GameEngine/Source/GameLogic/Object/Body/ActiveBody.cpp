@@ -524,6 +524,14 @@ void ActiveBody::attemptDamage( DamageInfo *damageInfo )
 			// Apply the damage scalar (extra bonuses -- like strategy center defensive battle plan)
 			// And remember not to adjust unresistable damage, just like the armor code can't.
 			amount *= m_damageScalar;
+
+			// TheSuperHackers @feature han 24/12/2026 A sufficiently fortified building takes
+			// reduced damage (fortify damage-reduction threshold from GameData.ini). Like the
+			// damage scalar, this does not apply to unresistable or subdual damage.
+			if( obj->isFortifiedTo( TheGlobalData->m_fortifyDamageReductionThreshold ) )
+			{
+				amount *= FORTIFICATION_DAMAGE_REDUCTION_MULTIPLIER;
+			}
 		}
 	}
 

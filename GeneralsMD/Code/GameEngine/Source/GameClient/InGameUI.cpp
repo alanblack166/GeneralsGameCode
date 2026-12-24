@@ -2969,6 +2969,10 @@ void InGameUI::createCommandHint( const GameMessage *msg )
 					case GameMessage::MSG_DO_REPAIR_HINT:
 						setMouseCursor( Mouse::DO_REPAIR );
 						break;
+					case GameMessage::MSG_DO_FORTIFY_HINT:	// TheSuperHackers @feature han 24/12/2026
+						// Without a "Fortify" entry in Mouse.ini the cursor would be invisible, so use the repair cursor then.
+						setMouseCursor( TheMouse->m_cursorInfo[ Mouse::DO_FORTIFY ].cursorName.isEmpty() ? Mouse::DO_REPAIR : Mouse::DO_FORTIFY );
+						break;
 					case GameMessage::MSG_RESUME_CONSTRUCTION_HINT:
 						setMouseCursor( Mouse::RESUME_CONSTRUCTION );
 						break;
@@ -4638,6 +4642,7 @@ CanAttackResult InGameUI::getCanSelectedObjectsAttack( ActionType action, const 
 			case ACTIONTYPE_DOCK_AT:
 			case ACTIONTYPE_GET_HEALED_AT:
 			case ACTIONTYPE_REPAIR_OBJECT:
+			case ACTIONTYPE_FORTIFY_OBJECT:	// TheSuperHackers @feature han 24/12/2026
 			case ACTIONTYPE_RESUME_CONSTRUCTION:
 			case ACTIONTYPE_COMBATDROP_INTO:
 			case ACTIONTYPE_ENTER_OBJECT:
@@ -4747,6 +4752,9 @@ Bool InGameUI::canSelectedObjectsDoAction( ActionType action, const Object *obje
 											// This remains true.
 				break;
 			}
+			case ACTIONTYPE_FORTIFY_OBJECT:	// TheSuperHackers @feature han 24/12/2026
+				success = TheActionManager->canFortifyObject( other->getObject(), objectToInteractWith, CMD_FROM_PLAYER );
+				break;
 			case ACTIONTYPE_RESUME_CONSTRUCTION:
 				success = TheActionManager->canResumeConstructionOf( other->getObject(), objectToInteractWith, CMD_FROM_PLAYER );
 				break;

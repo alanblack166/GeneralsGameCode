@@ -515,6 +515,11 @@ void pickAndPlayUnitVoiceResponse( const DrawableList *list, GameMessage::Type m
 				objectWithSound = obj;
 				skip = true;
 				break;
+			case GameMessage::MSG_DO_FORTIFY:	// TheSuperHackers @feature han 24/12/2026
+				soundToPlayPtr = templ->getPerUnitSound( "VoiceFortify" );
+				objectWithSound = obj;
+				skip = true;
+				break;
 #ifdef ALLOW_SURRENDER
 			case GameMessage::MSG_PICK_UP_PRISONER:
 				soundToPlayPtr = templ->getPerUnitSound( "VoicePickup" );
@@ -1529,6 +1534,16 @@ GameMessage::Type CommandTranslator::evaluateForceAttack( Drawable *draw, const 
 				TheMessageStream->appendMessage( retVal );
 			}
 		}
+#if RTS_ZEROHOUR
+		// TheSuperHackers @feature han 24/12/2026 Fortify is issued with the force attack modifier (CTRL),
+		// so that it never takes over the regular select, enter, repair and heal clicks on a building.
+		// An actual force attack of any selected unit takes precedence.
+		else if( TheInGameUI->areSelectedObjectsControllable() &&
+						 TheInGameUI->canSelectedObjectsDoAction( InGameUI::ACTIONTYPE_FORTIFY_OBJECT, obj, InGameUI::SELECTION_ANY ) )
+		{
+			retVal = handleFortifyObjectCommand( obj, type );
+		}
+#endif
 		else if( result == ATTACKRESULT_INVALID_SHOT && type == DO_HINT )
 		{
 			retVal = GameMessage::MSG_IMPOSSIBLE_ATTACK_HINT;
@@ -1951,6 +1966,44 @@ GameMessage::Type CommandTranslator::handleRepairObjectCommand( Object *obj, Com
 
 	return msgType;
 }
+
+#if RTS_ZEROHOUR
+// ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Issue a fortify order; mirrors handleRepairObjectCommand */
+// ------------------------------------------------------------------------------------------------
+GameMessage::Type CommandTranslator::handleFortifyObjectCommand( Object *obj, CommandEvaluateType type )
+{
+	GameMessage::Type msgType = GameMessage::MSG_INVALID;
+
+	if( type == DO_COMMAND || type == EVALUATE_ONLY )
+	{
+
+		// do the command
+		msgType = GameMessage::MSG_DO_FORTIFY;
+		if( type == DO_COMMAND )
+		{
+			GameMessage *fortifyMsg = TheMessageStream->appendMessage( msgType );
+
+			fortifyMsg->appendObjectIDArgument( obj->getID() );
+
+			pickAndPlayUnitVoiceResponse( TheInGameUI->getAllSelectedDrawables(), GameMessage::MSG_DO_FORTIFY );
+
+		}
+
+	}
+	else
+	{
+
+		// generate a hint message
+		msgType = GameMessage::MSG_DO_FORTIFY_HINT;
+		GameMessage *hintMessage = TheMessageStream->appendMessage( msgType );
+		hintMessage->appendObjectIDArgument( obj->getID() );
+
+	}
+
+	return msgType;
+}
+#endif
 
 GameMessage::Type CommandTranslator::handleGetRepairedAtCommand( Object *obj, CommandEvaluateType type )
 {

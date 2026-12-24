@@ -743,8 +743,55 @@ StateReturnType DozerActionDoActionState::update()
 		//---------------------------------------------------------------------------------------------
 		case DOZER_TASK_FORTIFY:
 		{
+			// TheSuperHackers @feature han 24/12/2026 fortification accumulates while we work;
+			// the goal object gets stronger as it accrues fortification (see FortificationThresholds
+			// in Object.h for the threshold bonuses)
 
-			/// @todo write me
+			Real fortPercent = goalObject->getFortificationPercent();
+
+			// check for fully fortified
+			if( fortPercent >= FORTIFICATION_COMPLETE )
+			{
+
+				// we're now complete
+				complete = TRUE;
+
+			}
+			else
+			{
+
+				// the builder is now actively fortifying something, we'll borrow the constructing animation
+				dozer->setModelConditionState( MODELCONDITION_ACTIVELY_CONSTRUCTING );
+
+				// figure out how much fortification we will add this frame
+				Real fortificationThisFrame = FORTIFICATION_COMPLETE * dozerAI->getFortifyPercentPerSecond() /
+													LOGICFRAMES_PER_SECOND;
+
+				Real oldPercent = fortPercent;
+				Real newPercent = fortPercent + fortificationThisFrame;
+				if( newPercent > FORTIFICATION_COMPLETE )
+					newPercent = FORTIFICATION_COMPLETE;
+
+				goalObject->setFortificationPercent( newPercent );
+
+				//
+				// the health-bonus threshold (GameData.ini: FortifyHealthBonusThreshold) grants
+				// bonus max health. It is applied exactly once, when the threshold is crossed,
+				// and is never reversed: fortification is a property of the object itself and
+				// only a brand new object (e.g. a rebuild) starts over at 0.
+				//
+				if( oldPercent < TheGlobalData->m_fortifyHealthBonusThreshold &&
+						newPercent >= TheGlobalData->m_fortifyHealthBonusThreshold )
+				{
+
+					BodyModuleInterface *body = goalObject->getBodyModule();
+					body->setMaxHealth( body->getMaxHealth() * FORTIFICATION_HEALTH_BONUS_MULTIPLIER,
+														PRESERVE_RATIO );
+
+				}
+
+			}
+
 			break;
 
 		}
@@ -1428,6 +1475,10 @@ DozerAIUpdateModuleData::DozerAIUpdateModuleData()
 {
 
 	m_repairHealthPercentPerSecond = 0.0f;
+	// TheSuperHackers @feature han 24/12/2026 default to 10% of the total fortification per second
+	// (a full fortification takes 10 seconds), so the feature works even where the INI does not
+	// specify FortifyPercentPerSecond yet
+	m_fortifyPercentPerSecond = 0.1f;
 	m_boredTime = 0.0f;
 	m_boredRange = 0.0f;
 
@@ -1441,6 +1492,7 @@ void DozerAIUpdateModuleData::buildFieldParse( MultiIniFieldParse& p)
 	static const FieldParse dataFieldParse[] =
 	{
 		{ "RepairHealthPercentPerSecond",	INI::parsePercentToReal,	nullptr, offsetof( DozerAIUpdateModuleData, m_repairHealthPercentPerSecond ) },
+		{ "FortifyPercentPerSecond",			INI::parsePercentToReal,	nullptr, offsetof( DozerAIUpdateModuleData, m_fortifyPercentPerSecond ) },
 		{ "BoredTime",										INI::parseDurationReal,		nullptr, offsetof( DozerAIUpdateModuleData, m_boredTime ) },
 		{ "BoredRange",										INI::parseReal,						nullptr, offsetof( DozerAIUpdateModuleData, m_boredRange ) },
 		{ nullptr, nullptr, nullptr, 0 }
@@ -1871,6 +1923,22 @@ void DozerAIUpdate::privateRepair( Object *obj, CommandSourceType cmdSource )
 }
 
 // ------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Issue an order for the Dozer to go fortify the target 'obj' */
+// ------------------------------------------------------------------------------------------------
+void DozerAIUpdate::privateFortify( Object *obj, CommandSourceType cmdSource )
+{
+	Object *dozer = getObject();
+
+	// sanity, if we can't fortify the object then get out of there
+	if( TheActionManager->canFortifyObject( dozer, obj, cmdSource ) == FALSE )
+		return;
+
+	// start the new task
+	newTask( DOZER_TASK_FORTIFY, obj );
+
+}
+
+// ------------------------------------------------------------------------------------------------
 /** Resume construction on a building */
 // ------------------------------------------------------------------------------------------------
 void DozerAIUpdate::privateResumeConstruction( Object *obj, CommandSourceType cmdSource )
@@ -2294,6 +2362,9 @@ void DozerAIUpdate::internalTaskCompleteOrCancelled( DozerTask task )
 		case DOZER_TASK_FORTIFY:
 		{
 
+			// the builder is no longer actively fortifying something
+			getObject()->clearModelConditionState( MODELCONDITION_ACTIVELY_CONSTRUCTING );
+
 			break;
 
 		}
@@ -2422,6 +2493,12 @@ Real DozerAIUpdate::getRepairHealthPerSecond() const
 	return getDozerAIUpdateModuleData()->m_repairHealthPercentPerSecond;
 }
 // ------------------------------------------------------------------------------------------------
+// TheSuperHackers @feature han 24/12/2026
+Real DozerAIUpdate::getFortifyPercentPerSecond() const
+{
+	return getDozerAIUpdateModuleData()->m_fortifyPercentPerSecond;
+}
+// ------------------------------------------------------------------------------------------------
 Real DozerAIUpdate::getBoredTime() const
 {
 	return getDozerAIUpdateModuleData()->m_boredTime;
@@ -2485,6 +2562,20 @@ void DozerAIUpdate::aiDoCommand(const AICommandParms* parms)
 
 			// do the repair
 			privateRepair(parms->m_obj, parms->m_cmdSource);
+			break;
+
+		}
+
+		// --------------------------------------------------------------------------------------------
+		case AICMD_FORTIFY:	// TheSuperHackers @feature han 24/12/2026
+		{
+
+			// if we have no task right now, go idle so we can immediately respond to this
+			if( getCurrentTask() == DOZER_TASK_INVALID )
+				aiIdle( CMD_FROM_AI );
+
+			// do the fortify
+			privateFortify(parms->m_obj, parms->m_cmdSource);
 			break;
 
 		}

@@ -2752,6 +2752,7 @@ void Drawable::drawIconUI()
 		//All Icons Below only draw on ALIVE things, so  bail here -------------------------
 		if( obj->isEffectivelyDead() || obj->isKindOf( KINDOF_IGNORED_IN_GUI )) // object explicitly wants nothing to do with these icons, so...
 			return;
+		drawFortifyBar( healthBarRegion );	// TheSuperHackers @feature han 24/12/2026 fortification status bar; gone once the object is effectively dead
 		drawHealing( healthBarRegion );//call so dead things can kill their healing icons
 		drawBombed( healthBarRegion );
 
@@ -3887,6 +3888,58 @@ void Drawable::drawHealthBar(const IRegion2D* healthBarRegion)
 		TheDisplay->drawFillRect( healthBarRegion->lo.x + 1, healthBarRegion->lo.y + 1,
 															(healthBoxWidth - 2) * healthRatio, healthBoxHeight - 2,
 															color );
+	}
+
+}
+
+//-------------------------------------------------------------------------------------------------
+/** TheSuperHackers @feature han 24/12/2026 Draw the fortification status bar directly underneath
+	the health bar. Visibility rules mirror Drawable::drawHealthBar exactly, except that this bar is
+	only drawn on alive objects: it is called after the isEffectivelyDead bail in drawIconUI(). */
+//-------------------------------------------------------------------------------------------------
+void Drawable::drawFortifyBar( const IRegion2D* healthBarRegion )
+{
+	if( !healthBarRegion )
+		return;
+
+	// same conditions as drawHealthBar, so the two bars always appear/disappear together
+	if( !TheGlobalData->m_showObjectHealth ||
+			!( isSelected() || (TheInGameUI && (TheInGameUI->getMousedOverDrawableID() == getID())) ) )
+		return;
+
+	Object *obj = getObject();
+
+	// same exclusions as drawHealthBar
+	if( obj == nullptr || obj->isKindOf( KINDOF_FORCEATTACKABLE ) )
+		return;
+
+	Real fortPercent = obj->getFortificationPercent();
+	if( fortPercent <= 0.0f )
+		return;
+
+	// geometry: same left edge and width as the health bar (already zoom-scaled by
+	// computeHealthRegion), 3px tall so that the outline leaves a 1px fill, one pixel of air below the health bar's outline
+	Real barWidth  = healthBarRegion->hi.x - healthBarRegion->lo.x;
+	Real barHeight = 3.0f;
+	Real y         = healthBarRegion->hi.y + 1;
+
+	// same outline-then-inset-fill language as drawHealthBar, in yellow
+	Color fill    = GameMakeColor( 255, 220,   0, 255 );
+	Color outline = GameMakeColor( 128, 110,   0, 255 );
+
+	TheDisplay->drawOpenRect( healthBarRegion->lo.x, y, barWidth, barHeight, 1.0f, outline );
+	TheDisplay->drawFillRect( healthBarRegion->lo.x + 1, y + 1,
+														(barWidth - 2) * (fortPercent / 100.0f), barHeight - 2,
+														fill );
+
+	// tick marks at the threshold positions (fortify thresholds from GameData.ini / GlobalData)
+	const Real thresholds[] = { TheGlobalData->m_fortifyHealthBonusThreshold,
+													 TheGlobalData->m_fortifyDamageReductionThreshold,
+													 TheGlobalData->m_fortifyGarrisonImmuneThreshold };
+	for( Int i = 0; i < ARRAY_SIZE( thresholds ); ++i )
+	{
+		Int tx = REAL_TO_INT( healthBarRegion->lo.x + 1 + (barWidth - 2) * (thresholds[i] / 100.0f) );
+		TheDisplay->drawLine( tx, y, tx, y + (Int)barHeight, 1.0f, GameMakeColor( 0, 0, 0, 200 ) );
 	}
 
 }

@@ -114,6 +114,7 @@ public:
 	virtual void onDelete() = 0;
 
 	virtual Real getRepairHealthPerSecond() const = 0;	///< get health to repair per second
+	virtual Real getFortifyPercentPerSecond() const = 0;	///< TheSuperHackers @feature han 24/12/2026 get fortification percent (0.0-1.0 of total) added per second
 	virtual Real getBoredTime() const = 0;							///< how long till we're bored
 	virtual Real getBoredRange() const = 0;							///< when we're bored, we look this far away to do things
 
@@ -179,6 +180,7 @@ public:
 	// !!!
 
 	Real m_repairHealthPercentPerSecond;	///< how many health points per second the dozer repairs at
+	Real m_fortifyPercentPerSecond;			///< TheSuperHackers @feature han 24/12/2026 how much of the total fortification (0.0-1.0) the dozer adds per second
 	Real m_boredTime;											///< after this many frames, a dozer will try to find something to do on its own
 	Real m_boredRange;										///< range the dozers try to auto repair when they're bored
 
@@ -218,6 +220,7 @@ public:
 	// NOTE: If you edit module data you must do it in both the Dozer *AND* the Worker
 	//
 	virtual Real getRepairHealthPerSecond() const override;	///< get health to repair per second
+	virtual Real getFortifyPercentPerSecond() const override;	///< TheSuperHackers @feature han 24/12/2026 get fortification percent added per second
 	virtual Real getBoredTime() const override;							///< how long till we're bored
 	virtual Real getBoredRange() const override;							///< when we're bored, we look this far away to do things
 
@@ -275,6 +278,7 @@ public:
 protected:
 
 	virtual void privateRepair( Object *obj, CommandSourceType cmdSource ) override;	///< repair the target
+	virtual void privateFortify( Object *obj, CommandSourceType cmdSource ) override;	///< TheSuperHackers @feature han 24/12/2026 fortify the target
 	virtual void privateResumeConstruction( Object *obj, CommandSourceType cmdSource ) override;  ///< resume construction on obj
 
 	virtual void setPreviousTask(DozerTask task);					///< set the previous task
