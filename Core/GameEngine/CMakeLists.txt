@@ -4,6 +4,7 @@ set(GAMEENGINE_SRC
     Include/Common/AddonCompat.h
     Include/Common/ArchiveFile.h
     Include/Common/ArchiveFileSystem.h
+    Include/Common/AliasDefinition.h
     Include/Common/AsciiString.h
     Include/Common/AudioAffect.h
     Include/Common/AudioEventInfo.h
@@ -569,6 +570,7 @@ set(GAMEENGINE_SRC
     Include/GameNetwork/User.h
     Include/Precompiled/PreRTS.h
     Source/Common/AddonCompat.cpp
+    Source/Common/AliasDefinition.cpp
     Source/Common/Audio/AudioEventRTS.cpp
     Source/Common/Audio/AudioRequest.cpp
     Source/Common/Audio/DynamicAudioEventInfo.cpp
@@ -596,6 +598,7 @@ set(GAMEENGINE_SRC
 #    Source/Common/GlobalData.cpp
     Source/Common/INI/INI.cpp
     Source/Common/INI/INIAiData.cpp
+    Source/Common/INI/INIAliasDefinition.cpp
     Source/Common/INI/INIAnimation.cpp
     Source/Common/INI/INIAudioEventInfo.cpp
     Source/Common/INI/INICommandButton.cpp

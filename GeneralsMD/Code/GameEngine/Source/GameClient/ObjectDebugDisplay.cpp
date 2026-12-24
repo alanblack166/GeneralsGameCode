@@ -466,7 +466,7 @@ static void addBody( DebugTextLines &out, const Object *obj )
 	if (info && damageFrame && *damageFrame <= TheGameLogic->getFrame())
 	{
 		out.add("LastDamage: %.1f %s/%s, %uf ago", info->out.m_actualDamageDealt,
-			DamageTypeFlags::getNameFromSingleBit(info->in.m_damageType), INDEX_NAME(TheDeathNames, info->in.m_deathType),
+			DamageTypeFlags::getNameFromSingleBit(info->in.m_damageType), getIndexName(TheDeathNames, DEATH_NUM_TYPES, info->in.m_deathType),
 			TheGameLogic->getFrame() - *damageFrame);
 		out.add("  from %s", describeObject(info->in.m_sourceID).str());
 	}
@@ -530,7 +530,7 @@ static void addWeapons( DebugTextLines &out, const Object *obj )
 			out.add("  NextShot: %uf  PreAttack: %uf  LastShot: @%u", getFramesUntil(weapon->getPossibleNextShotFrame()),
 				getFramesUntil(weapon->getPreAttackFinishedFrame()), weapon->getLastShotFrame());
 			out.add("  Range: %.0f  Radius: %.0f  %s/%s%s%s", weapon->getAttackRange(obj), weapon->getPrimaryDamageRadius(obj),
-				DamageTypeFlags::getNameFromSingleBit(weapon->getDamageType()), INDEX_NAME(TheDeathNames, weapon->getDeathType()),
+				DamageTypeFlags::getNameFromSingleBit(weapon->getDamageType()), getIndexName(TheDeathNames, DEATH_NUM_TYPES, weapon->getDeathType()),
 				weapon->hasLeechRange() ? " LEECH" : "", weapon->isContactWeapon() ? " CONTACT" : "");
 			if (weapon->getMaxShotCount() != NO_MAX_SHOTS_LIMIT)
 				out.add("  MaxShots: %d", weapon->getMaxShotCount());

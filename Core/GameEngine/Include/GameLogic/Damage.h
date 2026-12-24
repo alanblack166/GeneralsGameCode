@@ -197,35 +197,16 @@ enum DeathType CPP_11(: Int)
 	DEATH_NUM_TYPES
 };
 
-#ifdef DEFINE_DEATH_NAMES
-static const char *const TheDeathNames[] =
-{
-	"NORMAL",
-	"NONE",
-	"CRUSHED",
-	"BURNED",
-	"EXPLODED",
-	"POISONED",
-	"TOPPLED",
-	"FLOODED",
-	"SUICIDED",
-	"LASERED",
-	"DETONATED",
-	"SPLATTED",
-	"POISONED_BETA",
-	"EXTRA_2",
-	"EXTRA_3",
-	"EXTRA_4",
-	"EXTRA_5",
-	"EXTRA_6",
-	"EXTRA_7",
-	"EXTRA_8",
-	"POISONED_GAMMA",
-
-	nullptr
-};
-static_assert(ARRAY_SIZE(TheDeathNames) == DEATH_NUM_TYPES + 1, "Incorrect array size");
-#endif // end DEFINE_DEATH_NAMES
+//-------------------------------------------------------------------------------------------------
+/** Death type names.
+	*
+	* TheSuperHackers @feature han 23/12/2026 This used to be defined per translation unit via
+	* #define DEFINE_DEATH_NAMES, which gave every .cpp that defined the macro its own private
+	* copy of the array. The AliasDefinition alias registry identifies enum families by name
+	* list pointer, so all consumers must share one array; it is now defined once in Damage.cpp.
+	* The DEFINE_DEATH_NAMES macro is retained for source compatibility but is ignored. */
+//-------------------------------------------------------------------------------------------------
+extern const char *const TheDeathNames[];
 
 
 //-------------------------------------------------------------------------------------------------

@@ -34,6 +34,7 @@
 #include "Common/INI.h"
 #include "Common/INIException.h"
 
+#include "Common/AliasDefinition.h"	// TheSuperHackers @feature han 23/12/2026 alias fallback in scanIndexList
 #include "Common/DamageFX.h"
 #include "Common/file.h"
 #include "Common/FileSystem.h"
@@ -91,6 +92,7 @@ struct BlockParse
 static const BlockParse theTypeTable[] =
 {
 	{ "AIData",                         INI::parseAIDataDefinition },
+	{ "AliasDefinition",                INI::parseAliasDefinition },	// TheSuperHackers @feature han 23/12/2026 modder enum aliases
 	{ "Animation",                      INI::parseAnim2DDefinition },
 	{ "Armor",                          INI::parseArmorDefinition },
 	{ "AudioEvent",                     INI::parseAudioEventDefinition },
@@ -1736,6 +1738,15 @@ Type scanType(const char* tokenString)
 		{
 			return count;
 		}
+	}
+
+	// TheSuperHackers @feature han 23/12/2026 Fall back to the AliasDefinition registry so that
+	// modder-defined aliases (Data\INI\AliasDefinition.ini) resolve exactly like built-in names.
+	// This only runs when the token was NOT found in the built-in list, so valid data pays nothing.
+	const Int aliasIndex = AliasDefinition::findAlias( nameList, token );
+	if( aliasIndex != -1 )
+	{
+		return aliasIndex;
 	}
 
 	DEBUG_CRASH(("token %s is not a valid member of the index list",token));

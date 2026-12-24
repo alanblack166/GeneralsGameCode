@@ -206,6 +206,8 @@ public:
 	static void parseLanguageDefinition( INI *ini );
 	static void parsePlayerTemplateDefinition( INI *ini );
 	static void parseGameDataDefinition( INI *ini );
+	// TheSuperHackers @feature han 23/12/2026 Parse AliasDefinition blocks (modder enum aliases).
+	static void parseAliasDefinition( INI *ini );
 	static void parseMapDataDefinition( INI *ini );
 	static void parseAnim2DDefinition( INI *ini );
 	static void parseAudioEventDefinition( INI *ini );

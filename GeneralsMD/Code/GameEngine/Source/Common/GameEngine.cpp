@@ -29,6 +29,7 @@
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
 
 #include "Common/ActionManager.h"
+#include "Common/AliasDefinition.h"	// TheSuperHackers @feature han 23/12/2026 modder enum aliases
 #include "Common/AudioAffect.h"
 #include "Common/BuildAssistant.h"
 #include "Common/CRCDebug.h"
@@ -436,6 +437,14 @@ void GameEngine::init()
 	DEBUG_LOG(("----------------------------------------------------------------------------After TheArchiveFileSystem  = %f seconds", ((double)(endTime64-startTime64)/(double)(freq64))));////////////////////////////////////////////////////////////////////////////
   startTime64 = endTime64;//Reset the clock ////////////////////////////////////////////////////////
 	#endif/////////////////////////////////////////////////////////////////////////////////////////////
+
+
+		// TheSuperHackers @feature han 23/12/2026 Load modder enum aliases (Data\INI\AliasDefinition.ini,
+		// plus drop-ins from Data\INI\AliasDefinition\) before any INI data that may use them - GameData.ini
+		// is parsed right below. The file set is optional; an empty registry simply means no aliases.
+		// The files are part of the INI CRC, because clients with different aliases would mismatch.
+		AliasDefinition::registerBuiltinFamilies();
+		ini.loadFileDirectory( "Data\\INI\\AliasDefinition", INI_LOAD_OVERWRITE, &xferCRC, INI::LoadFlags_SearchSubDirs );
 
 
 		DEBUG_ASSERTCRASH(TheWritableGlobalData,("TheWritableGlobalData expected to be created"));
